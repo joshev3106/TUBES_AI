@@ -1,0 +1,9 @@
+mediapipe
+numpy
+pandas
+scikit-learn==1.9.1
+matplotlib
+joblib
+pillow
+huggingface_hub
+pyautogui
