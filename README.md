@@ -6,7 +6,10 @@ Performa KNN dievaluasi pada berbagai nilai K.
 
 Proyek ini dibuat untuk Tugas Besar Kecerdasan Buatan, topik *Pembelajaran Mesin untuk Pengenalan Pola*.
 
-**Penulis:** [isi nama dan NIM]
+**Penulis:** 
+Alwi Hamidurrofiq	101032400116
+Joshev Imanuel Vivo Gedoan	101032430029
+Pricilia Anastasia Damanik	101032400134
 
 ## Cara Kerja
 
