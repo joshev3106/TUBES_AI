@@ -65,8 +65,10 @@ plt.close()
 best = KNeighborsClassifier(n_neighbors=best_k).fit(X_train, y_train)
 pred = best.predict(X_test)
 print(f"Akurasi data uji (K={best_k}): {accuracy_score(y_test, pred):.4f}\n")
-print(classification_report(y_test, pred, digits=3))
-
+report = classification_report(y_test, pred, digits=3)
+print(report)
+with open("laporan_klasifikasi.txt", "w", encoding="utf-8") as f:
+    f.write(f"K = {best_k}\nAkurasi uji = {accuracy_score(y_test, pred):.4f}\n\n{report}")
 fig, ax = plt.subplots(figsize=(6, 5))
 ConfusionMatrixDisplay.from_predictions(
     y_test, pred, ax=ax, cmap="Blues", colorbar=False
@@ -79,4 +81,4 @@ plt.close()
 # Model akhir dilatih dengan SEMUA data, disimpan untuk aplikasi webcam
 final = KNeighborsClassifier(n_neighbors=best_k).fit(X, y)
 joblib.dump(final, "knn_model.joblib")
-print("Tersimpan: hasil_k.csv, akurasi_vs_k.png, confusion_matrix.png, knn_model.joblib")
+print("Tersimpan: hasil_k.csv, akurasi_vs_k.png, confusion_matrix.png, laporan_klasifikasi.txt, knn_model.joblib")
