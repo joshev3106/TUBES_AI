@@ -34,6 +34,10 @@ Pose diam, tangan kanan menghadap kamera.
 
 Kelas `idle` penting: tanpa kelas ini, tangan yang diam pun akan terbaca sebagai perintah.
 Jika tidak ada tangan di kamera atau probabilitas KNN di bawah ambang (0,66), gestur dianggap `idle`.
+Dengan K = 3, ambang 0,66 berarti minimal 2 dari 3 tetangga terdekat harus sepakat.
+
+**Aturan pemakaian:** satu gestur hanya dieksekusi sekali. Setelah aksi terkirim, kembalikan tangan ke kepalan (`idle`)
+sebentar sebelum gestur berikutnya. Ini mencegah slide loncat berkali-kali selama gestur ditahan.
 
 ## Dataset
 
@@ -68,19 +72,24 @@ Referensi:
 | `knn_eval.py` | Evaluasi KNN untuk berbagai nilai K, grafik, confusion matrix, dan menyimpan `knn_model.joblib` |
 | `gestureslide.py` | Aplikasi real-time: webcam, MediaPipe, KNN, kirim tombol ke PowerPoint |
 | `camera_test.py` | (opsional) Mengecek kamera mana yang berfungsi |
+| `requirements.txt` | Daftar library yang dibutuhkan |
 | `gesture_features.csv` | Dataset fitur (1.000 sampel) |
 | `knn_model.joblib` | Model KNN terlatih |
-| `hasil_k.csv`, `akurasi_vs_k.png`, `confusion_matrix.png` | Hasil evaluasi |
+| `hasil_k.csv`, `akurasi_vs_k.png`, `confusion_matrix.png`, `laporan_klasifikasi.txt` | Hasil evaluasi |
 
 ## Instalasi
 
 Diuji dengan Python 3.11 di Windows.
 
 ```
-pip install mediapipe numpy pandas scikit-learn matplotlib joblib pillow huggingface_hub pyautogui
+pip install -r requirements.txt
 ```
 
 ## Cara Menjalankan
+
+`gesture_features.csv` dan `knn_model.joblib` sudah ada di repository, jadi langkah 1 dan 2 bersifat opsional
+(hanya perlu jika ingin membuat ulang dataset dan model). Untuk langsung mencoba aplikasi, lompat ke langkah 3.
+File `hand_landmarker.task` diunduh otomatis saat `gestureslide.py` pertama kali dijalankan.
 
 1. **Buat dataset fitur** (mengunduh zip dataset sekitar 1 GB dan model `hand_landmarker.task` secara otomatis):
    ```
