@@ -1,13 +1,20 @@
 import argparse
+import os
 import time
+import urllib.request
 
 import cv2
 import joblib
 import mediapipe as mp
 import numpy as np
 
-MODEL_TASK = "hand_landmarker.task"   # sudah terunduh oleh hagrid_to_csv.py
-KNN_MODEL = "knn_model.joblib"
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+MODEL_TASK = os.path.join(BASE_DIR, "hand_landmarker.task")
+KNN_MODEL = os.path.join(BASE_DIR, "knn_model.joblib")
+MODEL_URL = (
+    "https://storage.googleapis.com/mediapipe-models/hand_landmarker/"
+    "hand_landmarker/float16/1/hand_landmarker.task"
+)
 
 # gestur -> tombol keyboard di PowerPoint
 ACTIONS = {
@@ -16,6 +23,29 @@ ACTIONS = {
     "blank": "b",      # layar hitam (tekan lagi untuk kembali)
     "start": "f5",     # mulai slideshow
 }
+
+
+def ensure_model():
+    """hand_landmarker.task ada di .gitignore, jadi hilang setelah clone: unduh otomatis."""
+    if not os.path.exists(MODEL_TASK):
+        print("Mengunduh model hand_landmarker.task ...")
+        try:
+            urllib.request.urlretrieve(MODEL_URL, MODEL_TASK)
+        except Exception as e:
+            raise SystemExit(
+                f"Gagal mengunduh model: {e}\n"
+                f"Unduh manual dari {MODEL_URL}\n"
+                f"lalu simpan sebagai {MODEL_TASK}"
+            )
+    return MODEL_TASK
+
+
+def load_pyautogui():
+    try:
+        import pyautogui
+    except ImportError:
+        raise SystemExit("pyautogui belum terpasang. Jalankan: pip install pyautogui")
+    return pyautogui
 
 
 def normalize(landmarks):
@@ -44,7 +74,7 @@ def main():
     HandLandmarkerOptions = mp.tasks.vision.HandLandmarkerOptions
     RunningMode = mp.tasks.vision.RunningMode
     options = HandLandmarkerOptions(
-        base_options=BaseOptions(model_asset_path=MODEL_TASK),
+        base_options=BaseOptions(model_asset_path=ensure_model()),
         running_mode=RunningMode.IMAGE,
         num_hands=1,
         min_hand_detection_confidence=0.5,
@@ -56,11 +86,7 @@ def main():
     if not cap.isOpened():
         raise SystemExit(f"Kamera {args.camera} tidak bisa dibuka. Coba --camera 1")
 
-    pyautogui = None
-    if True:
-        import pyautogui as _pg
-        pyautogui = _pg
-
+    pyautogui = load_pyautogui() if args.send else None
     sending = args.send
     win = "GestureSlide  (q = keluar, k = kirim tombol ON/OFF)"
     cv2.namedWindow(win)
@@ -135,6 +161,8 @@ def main():
             if k == ord("q"):
                 break
             if k == ord("k"):
+                if not sending and pyautogui is None:
+                    pyautogui = load_pyautogui()
                 sending = not sending
 
     cap.release()
